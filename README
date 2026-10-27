@@ -1,10 +1,21 @@
-Fork of the great phpMQTT to add the possibility to configure the tls protocol when connecting to a broker.
+phpMQTT
+Small, dependency-free MQTT 3.1.1 client for PHP >= 7.3.
+Fork of Blue Rhinos Consulting / Andrew Milsted:
+https://github.com/bluerhinos/phpMQTT
 
-Gratefully forked from:
-Blue Rhinos Consulting
-Andrew Milsted | andrew@bluerhinos.co.uk | http://www.bluerhinos.co.uk | @bluerhinos
+Differences from upstream (master, compared 2026-10-28):
+- Namespace: techdada instead of Bluerhinos.
+- Explicit TLS selection: TLS 1.2/1.3 with certificate/hostname verification.
+  Empty CA uses the system trust store; plaintext requires 'tcp' or false.
+- Bounded reads/writes and packet sizes; handles partial socket transfers.
+- QoS 1 waits for PUBACK; subscriptions validate SUBACK and packet IDs.
+  QoS 2 is explicitly rejected.
+- Reconnect restores subscriptions and replays cached retained publishes.
+- publish(), subscribe() and close() return success/failure; lastError explains failures.
+- Keepalive tracks PINGRESP; close() releases the socket.
+- subscribeAndWaitForMessage() and the public keepalive/timesinceping fields
+  are not provided. QoS 1 publish inside acknowledgement callbacks is unsupported.
 
-A simple php class to connect/publish/subscribe to an MQTT broker
-
-Documentation: Coming Soon
-Source: http://github.com/bluerhinos/phpMQTT
+Usage: require 'phpMQTT.php'; use techdada\phpMQTT;
+See examples/ for plaintext, TLS and subscriptions.
+Tests: php tests/mqtt.php (local simulated broker).

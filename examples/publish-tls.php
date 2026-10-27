@@ -2,7 +2,7 @@
 
 use techdada\phpMQTT;
 
-require("../phpMQTT.php");
+require __DIR__ . '/../phpMQTT.php';
 
 $server = "mqtt.example.com";     // change if necessary
 $port = 8883;                     // change if necessary

@@ -2,7 +2,7 @@
 
 use techdada\phpMQTT;
 
-require("../phpMQTT.php");
+require __DIR__ . '/../phpMQTT.php';
 
 
 $server = "127.0.0.1";     // change if necessary
@@ -11,7 +11,7 @@ $username = "";                   // set your username
 $password = "";                   // set your password
 $client_id = "phpMQTT-subscriber"; // make sure this is unique for connecting to sever - you could use uniqid()
 
-$mqtt = new phpMQTT($server, $port, $client_id);
+$mqtt = new phpMQTT($server, $port, $client_id, null, 'tcp');
 
 if(!$mqtt->connect(true, NULL, $username, $password)) {
 	exit(1);

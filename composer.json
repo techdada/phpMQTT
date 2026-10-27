@@ -1,7 +1,7 @@
 {
     "name": "bluerhinos/phpmqtt",
     "description": "Simple MQTT Class",
-    "license": "BSD",
+    "license": "MIT",
     "type": "library",
     "authors": [
 	{
@@ -15,11 +15,9 @@
     ],
     "minimum-stability": "dev",
     "require": {
-        "php": ">=5.4"
+        "php": ">=7.3"
     },
     "autoload": {
-        "psr-4": {
-            "Bluerhinos\\": "./"
-        }
+        "classmap": ["phpMQTT.php"]
     }
 }
