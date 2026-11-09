@@ -2,6 +2,7 @@ phpMQTT
 Small, dependency-free MQTT 3.1.1 client for PHP >= 7.3.
 Fork of Blue Rhinos Consulting / Andrew Milsted:
 https://github.com/bluerhinos/phpMQTT
+Developed independently; intentionally diverges from the Bluerhino development branch.
 
 Differences from upstream (master, compared 2026-10-28):
 - Namespace: techdada instead of Bluerhinos.
@@ -10,7 +11,9 @@ Differences from upstream (master, compared 2026-10-28):
 - Bounded reads/writes and packet sizes; handles partial socket transfers.
 - QoS 1 waits for PUBACK; subscriptions validate SUBACK and packet IDs.
   QoS 2 is explicitly rejected.
-- Reconnect restores subscriptions and replays cached retained publishes.
+- Reconnect restores subscriptions; old publishes are not replayed.
+- publishwhenchanged() uses bounded fingerprints, not stored payloads.
+  historyLimit defaults to 256 topics; 0 disables caching. Disconnect clears the cache.
 - publish(), subscribe() and close() return success/failure; lastError explains failures.
 - Keepalive tracks PINGRESP; close() releases the socket.
 - subscribeAndWaitForMessage() and the public keepalive/timesinceping fields
@@ -19,3 +22,4 @@ Differences from upstream (master, compared 2026-10-28):
 Usage: require 'phpMQTT.php'; use techdada\phpMQTT;
 See examples/ for plaintext, TLS and subscriptions.
 Tests: php tests/mqtt.php (local simulated broker).
+       php tests/cache.php
