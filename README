@@ -12,6 +12,7 @@ Differences from upstream (master, compared 2026-10-28):
 - QoS 1 waits for PUBACK; subscriptions validate SUBACK and packet IDs.
   QoS 2 is explicitly rejected.
 - Reconnect restores subscriptions; old publishes are not replayed.
+  proc($loop, false) reports connection loss without reconnecting internally.
 - publishwhenchanged() uses bounded fingerprints, not stored payloads.
   historyLimit defaults to 256 topics; 0 disables caching. Disconnect clears the cache.
 - publish(), subscribe() and close() return success/failure; lastError explains failures.

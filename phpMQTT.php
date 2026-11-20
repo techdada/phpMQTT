@@ -395,9 +395,10 @@ class phpMQTT
         return true;
     }
 
-    function proc($loop = true)
+    function proc($loop = true, $reconnect = true)
     {
         if (!is_resource($this->socket) || feof($this->socket)) {
+            if (!$reconnect) return $this->fail('MQTT socket closed.');
             $topics = $this->topics;
             if (!$this->connect($this->clean) || ($topics && !$this->subscribe($topics))) return false;
         }
