@@ -16,6 +16,7 @@ Differences from upstream (master, compared 2026-10-28):
 - publishwhenchanged() uses bounded fingerprints, not stored payloads.
   historyLimit defaults to 256 topics; 0 disables caching. Disconnect clears the cache.
 - publish(), subscribe() and close() return success/failure; lastError explains failures.
+  Connection errors include PHP/OpenSSL diagnostics even when socket errno is 0.
 - Keepalive tracks PINGRESP; close() releases the socket.
 - subscribeAndWaitForMessage() and the public keepalive/timesinceping fields
   are not provided. QoS 1 publish inside acknowledgement callbacks is unsupported.
@@ -24,3 +25,4 @@ Usage: require 'phpMQTT.php'; use techdada\phpMQTT;
 See examples/ for plaintext, TLS and subscriptions.
 Tests: php tests/mqtt.php (local simulated broker).
        php tests/cache.php
+       php tests/connection-errors.php

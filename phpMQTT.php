@@ -168,6 +168,10 @@ class phpMQTT
             $transport = 'tcp';
         } else {
             $transport = 'tls';
+            if (!in_array('tls', stream_get_transports(), true)
+                || !defined('STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT')) {
+                return $this->fail('TLS unavailable: enable the PHP OpenSSL extension (tls socket transport missing).');
+            }
             if ($mode === 'tls' || $mode === '1' || $mode === 'true') {
                 $method = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
                 if (defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT')) $method |= constant('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT');
@@ -179,12 +183,45 @@ class phpMQTT
                 throw new \InvalidArgumentException('Unsupported TLS mode: ' . $mode);
             }
             $ssl['crypto_method'] = $method;
-            if ($this->cafile) $ssl['cafile'] = $this->cafile;
+            if ($this->cafile) {
+                if (!is_file($this->cafile) || !is_readable($this->cafile)) {
+                    return $this->fail('TLS CA file is missing or not readable: '.$this->cafile);
+                }
+                $ssl['cafile'] = $this->cafile;
+            }
         }
-        $this->socket = @stream_socket_client($transport . '://' . $this->address . ':' . $this->port,
-            $errno, $errstr, $this->connectTimeout, STREAM_CLIENT_CONNECT,
-            stream_context_create(array('ssl' => $ssl)));
-        if (!$this->socket) return $this->fail('Connection failed: ' . $errno . ' ' . $errstr);
+        // TLS failures can leave errno=0 and errstr empty; PHP warnings contain the reason.
+        $warnings = array();
+        $errno = 0;
+        $errstr = '';
+        if ($transport === 'tls' && function_exists('openssl_error_string')) {
+            while (openssl_error_string() !== false) {} // Discard errors from earlier operations.
+        }
+        set_error_handler(function ($severity, $message) use (&$warnings) {
+            if (count($warnings) < 4) $warnings[] = $message;
+            return true;
+        }, E_WARNING);
+        try {
+            $this->socket = stream_socket_client($transport . '://' . $this->address . ':' . $this->port,
+                $errno, $errstr, $this->connectTimeout, STREAM_CLIENT_CONNECT,
+                stream_context_create(array('ssl' => $ssl)));
+        } catch (\Throwable $error) {
+            $warnings[] = $error->getMessage();
+        } finally {
+            restore_error_handler();
+        }
+        if (!$this->socket) {
+            $details = trim($errstr) !== '' ? array($errstr) : array();
+            $details = array_merge($details, $warnings);
+            if ($transport === 'tls' && function_exists('openssl_error_string')) {
+                while (($error = openssl_error_string()) !== false) {
+                    if (count($details) < 12) $details[] = $error;
+                }
+            }
+            if (!$details) $details[] = 'Socket initialization or handshake failed without further PHP diagnostics';
+            return $this->fail('Connection to '.$transport.'://'.$this->address.':'.$this->port
+                .' failed (errno '.$errno.'): '.implode('; ', array_unique($details)));
+        }
         stream_set_blocking($this->socket, false);
         $body = "\x00\x04MQTT\x04" . chr($flags) . pack('n', $this->keepalive) . $payload;
         if (!$this->send(0x10, $body)) return false;
